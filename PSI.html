@@ -39,6 +39,39 @@
       padding: 0 0.5rem;
     }
     #main-menu .subtitle .highlight { color: #0d7377; font-weight: 500; }
+    #main-menu .subtitle p { margin: 0 0 0.25rem 0; }
+    #main-menu .subtitle .rule-notice {
+      color: #dc2626;
+      font-weight: 600;
+      margin: 0.5rem 0 0.6rem 0;
+      font-size: 1rem;
+    }
+    /* 手機/平板友善：測驗說明列表 */
+    #main-menu .subtitle .rule-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0 0;
+      font-size: clamp(0.9rem, 2.8vw, 1rem);
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+    }
+    #main-menu .subtitle .rule-list li {
+      padding: 0.35rem 0 0.35rem 1.25rem;
+      position: relative;
+      min-height: 1.5em;
+    }
+    #main-menu .subtitle .rule-list li::before {
+      content: '·';
+      position: absolute;
+      left: 0;
+      color: #0d7377;
+      font-weight: 700;
+    }
+    @media (max-width: 600px) {
+      #main-menu .subtitle { font-size: 0.9rem; padding: 0 0.25rem; }
+      #main-menu .subtitle .rule-list { font-size: 0.95rem; line-height: 1.85; }
+      #main-menu .subtitle .rule-list li { padding: 0.5rem 0 0.5rem 1.25rem; }
+    }
     .name-field { margin: 1.5rem 0; }
     .name-field label { display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500; }
     .name-field input { padding: 0.75rem 1rem; font-size: 1rem; border: 2px solid #d1d5db; border-radius: 8px; background: #fff; color: #222; min-width: 200px; }
@@ -166,12 +199,15 @@
   <!-- 主畫面：單一姓名欄 -->
   <div id="main-menu" class="exam-section active">
     <h1>新東資優班電腦測驗系統<br><span style="font-size:0.9em;font-weight:500;opacity:0.9;">PSI 處理速度測驗</span></h1>
-    <p class="subtitle">
-      <span class="highlight">測驗共 3 部分，總時間約 20 分鐘</span><br>
-      · 第 1 部分 Coding（譯碼）：每題限時 30 秒，共 10 分鐘<br>
-      · 第 2 部分 Symbol Search（符號搜尋）：每題 5 秒，共 5 分鐘<br>
-      · 第 3 部分 Canceling（形狀劃記）：一共 5 分鐘
-    </p>
+    <div class="subtitle">
+      <p><span class="highlight">測驗共 3 部分，總時間約 20 分鐘</span></p>
+      <p class="rule-notice">每個部分都有限時，請注意規則</p>
+      <ul class="rule-list">
+        <li>第 1 部分 Coding（譯碼）：每題限時 30 秒，共 10 分鐘</li>
+        <li>第 2 部分 Symbol Search（符號搜尋）：每題 5 秒，共 5 分鐘</li>
+        <li>第 3 部分 Canceling（形狀劃記）：一共 5 分鐘</li>
+      </ul>
+    </div>
     <div class="name-field">
       <label for="studentName">學生姓名</label>
       <input type="text" id="studentName" placeholder="請輸入姓名" maxlength="20" />
@@ -227,7 +263,7 @@
       <section id="coding-welcome" class="screen active">
         <div class="welcome-card intro-rest">
           <h2>第一部分：Coding（譯碼）</h2>
-          <p>共 <strong id="coding-total">20</strong> 題組（每題 10 格，滿分 20）</p>
+          <p>共 <strong id="coding-total">20</strong> 題組（每題組 10 小題，滿分 20）</p>
           <p>每題組錯誤 &lt; 2 格即算對；每題限時 30 秒</p>
           <p class="rest-note">請稍作休息，準備好後點選下方按鈕開始。</p>
           <button id="coding-startBtn" class="btn btn-primary start-btn">開始測驗</button>
