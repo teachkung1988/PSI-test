@@ -276,7 +276,7 @@
         </header>
         <div id="coding-keyTableWrap" class="key-table-wrap"><div class="key-table-label">對照表</div><div id="coding-keyTable" class="key-table"></div></div>
         <div class="question-card"><p class="instruction">請根據上表，為下列 10 個數字選出對應的符號：</p><div id="coding-cellsGrid" class="cells-grid"></div>
-        <div class="nav-buttons"><button id="coding-prevBtn" class="btn btn-secondary">上一題</button><button id="coding-nextBtn" class="btn btn-primary">下一題</button><button id="coding-submitBtn" class="btn btn-accent">直接交卷</button></div></div>
+        <div class="nav-buttons"><button id="coding-nextBtn" class="btn btn-primary">下一題</button><button id="coding-submitBtn" class="btn btn-accent">直接交卷</button></div></div>
       </section>
       <section id="coding-result" class="screen" style="display:none;"></section>
     </div>
@@ -501,7 +501,7 @@
         });
         cellDiv.appendChild(opts); grid.appendChild(cellDiv);
       }
-      $('coding-prevBtn').disabled=currentIndex===0; $('coding-nextBtn').textContent=currentIndex===totalQuestions-1?'最後一題':'下一題';
+      $('coding-nextBtn').textContent=currentIndex===totalQuestions-1?'最後一題':'下一題';
       startTimer();
     }
     function submitQuiz(){ stopTimer(); const score=computeCodingScore(); examResults.coding=score; showSection('exam-symbol'); initSymbol(); }
@@ -509,7 +509,6 @@
 
     $('coding-total').textContent=totalQuestions;
     $('coding-startBtn').onclick=function(){ userAnswers=questions.map(()=>new Array(CELLS_PER_QUESTION).fill(-1)); currentIndex=0; renderQuestion(); showScreen('coding-quiz'); };
-    $('coding-prevBtn').onclick=function(){ if(currentIndex>0){ stopTimer(); currentIndex--; renderQuestion(); } };
     $('coding-nextBtn').onclick=function(){ if(currentIndex<totalQuestions-1){ stopTimer(); currentIndex++; renderQuestion(); } };
     $('coding-submitBtn').onclick=function(){ if(!confirm('確定要直接交卷嗎？未作答的題目將不計分。')) return; submitQuiz(); };
   }
