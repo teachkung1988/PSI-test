@@ -168,13 +168,13 @@
     #exam-symbol .result-screen.active { display: block; }
     #exam-symbol .target-box { background: linear-gradient(135deg, rgba(13, 115, 119, 0.12), rgba(13, 115, 119, 0.06)); border: 2px solid var(--accent); border-radius: 12px; padding: 1rem 1.5rem; margin-bottom: 1rem; text-align: center; color: var(--text); }
     #exam-symbol .symbols-area { background: var(--surface); border: 1px solid #d1d5db; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; min-height: 280px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
-    #exam-symbol .symbol-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.35rem; max-width: 680px; margin: 0 auto; }
+    #exam-symbol .symbol-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.35rem; max-width: 420px; margin: 0 auto; }
     #exam-symbol .symbol-cell { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2rem; height: 2.2rem; font-size: 1.25rem; background: #fff; border: 2px solid #d1d5db; border-radius: 10px; cursor: pointer; color: var(--text); }
     #exam-symbol .symbol-cell:hover:not(.disabled) { border-color: #94a3b8; background: #f1f5f9; }
     #exam-symbol .symbol-cell.disabled { cursor: default; opacity: 0.6; }
     #exam-symbol .symbol-cell.selected { background: #fef08a; border-color: #ca8a04; box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.35); color: #222; }
-    #exam-symbol .answer-btn.no.selected { background: #fef08a; border-color: #ca8a04; color: #222; }
-    #exam-symbol .answer-btn.no { padding: 1rem 2rem; background: #f1f5f9; border: 2px solid #94a3b8; color: #475569; border-radius: 12px; cursor: pointer; font-size: 1.15rem; display: block; margin: 0 auto; }
+    #exam-symbol .answer-btn.no { padding: 1rem 2rem; background: #f1f5f9; border: 2px solid #94a3b8; color: #475569; border-radius: 12px; cursor: pointer; font-size: 1.15rem; display: block; margin: 0 auto; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+    #exam-symbol .answer-btn.no.selected { background: #0d7377; border-color: #0a5c5f; color: #fff; box-shadow: 0 2px 8px rgba(13,115,119,0.35); }
     #exam-symbol .answer-btn.no:hover:not(:disabled) { background: #e2e8f0; border-color: #64748b; }
     #exam-symbol .symbol-nav { display: flex; gap: 1rem; justify-content: center; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
     #exam-symbol .symbol-nav .answer-btn.no { display: inline-block; margin: 0; }
@@ -275,7 +275,7 @@
           <div><span id="coding-timer">0:30</span></div>
         </header>
         <div id="coding-keyTableWrap" class="key-table-wrap"><div class="key-table-label">對照表</div><div id="coding-keyTable" class="key-table"></div></div>
-        <div class="question-card"><p class="instruction">請根據上表，為下列 10 個數字選出對應的符號：</p><div id="coding-cellsGrid" class="cells-grid"></div>
+        <div class="question-card"><p class="instruction" id="coding-instruction">請根據上表，為下列 10 個數字選出對應的符號：</p><div id="coding-cellsGrid" class="cells-grid"></div>
         <div class="nav-buttons"><button id="coding-nextBtn" class="btn btn-primary">下一題</button><button id="coding-submitBtn" class="btn btn-accent">直接交卷</button></div></div>
       </section>
       <section id="coding-result" class="screen" style="display:none;"></section>
@@ -287,7 +287,7 @@
     <div class="symbol-container">
       <div id="symbol-startScreen" class="start-screen intro-rest">
         <h2>第二部分：Symbol Search（符號搜尋）</h2>
-        <p>本測驗共 10 個題組，每組 6 題，每題 100 個符號。</p>
+        <p>本測驗共 10 個題組，每組 6 題，每題 30 個符號。</p>
         <p>至少選出一個相同圖形；如果沒有相同圖形就「沒有」</p>
         <p><strong>每題限時 5 秒</strong>，滿分 10 分。</p>
         <p class="rest-note">請稍作休息，準備好後點選下方按鈕開始。</p>
@@ -442,20 +442,21 @@
     {id:8,key:[{num:1,symbol:"⊕"},{num:2,symbol:"⊖"},{num:3,symbol:"⊗"},{num:4,symbol:"⊘"},{num:5,symbol:"⊙"}],numbers:[2,4,5,1,3,2,4,5,1,3]},
     {id:9,key:[{num:1,symbol:"～"},{num:2,symbol:"∵"},{num:3,symbol:"∴"},{num:4,symbol:"∞"},{num:5,symbol:"√"}],numbers:[5,2,4,1,3,5,2,4,1,3]},
     {id:10,key:[{num:1,symbol:"▭"},{num:2,symbol:"▱"},{num:3,symbol:"▯"},{num:4,symbol:"▮"},{num:5,symbol:"▰"}],numbers:[1,3,5,2,4,1,3,5,2,4]},
-    {id:11,key:[{num:1,symbol:"○"},{num:2,symbol:"△"},{num:3,symbol:"□"},{num:4,symbol:"◇"},{num:5,symbol:"☆"},{num:6,symbol:"▽"},{num:7,symbol:"◎"},{num:8,symbol:"▪"},{num:9,symbol:"●"}],numbers:[7,2,9,1,6,4,8,3,5,7]},
-    {id:12,key:[{num:1,symbol:"🔴"},{num:2,symbol:"🟢"},{num:3,symbol:"🔵"},{num:4,symbol:"🟡"},{num:5,symbol:"🟣"},{num:6,symbol:"🟠"},{num:7,symbol:"⚫"},{num:8,symbol:"⚪"},{num:9,symbol:"🟤"}],numbers:[2,7,4,9,1,6,3,8,5,2]},
-    {id:13,key:[{num:1,symbol:"↑"},{num:2,symbol:"↓"},{num:3,symbol:"←"},{num:4,symbol:"→"},{num:5,symbol:"↔"},{num:6,symbol:"↕"},{num:7,symbol:"⇄"},{num:8,symbol:"⇅"},{num:9,symbol:"⇆"}],numbers:[4,1,7,3,9,2,6,8,5,4]},
-    {id:14,key:[{num:1,symbol:"⊣"},{num:2,symbol:"⊤"},{num:3,symbol:"⊥"},{num:4,symbol:"⊢"},{num:5,symbol:"⊨"},{num:6,symbol:"⊩"},{num:7,symbol:"⊪"},{num:8,symbol:"⊫"},{num:9,symbol:"⊬"}],numbers:[5,2,8,1,9,4,7,3,6,5]},
-    {id:15,key:[{num:1,symbol:"◆"},{num:2,symbol:"◇"},{num:3,symbol:"○"},{num:4,symbol:"●"},{num:5,symbol:"◎"},{num:6,symbol:"★"},{num:7,symbol:"☆"},{num:8,symbol:"♦"},{num:9,symbol:"♥"}],numbers:[6,3,8,1,5,9,2,7,4,6]},
+    {id:11,key:[{num:1,symbol:"○"},{num:2,symbol:"△"},{num:3,symbol:"□"},{num:4,symbol:"◇"},{num:5,symbol:"☆"},{num:6,symbol:"▽"},{num:7,symbol:"◎"}],numbers:[7,2,6,1,6,4,5]},
+    {id:12,key:[{num:1,symbol:"🔴"},{num:2,symbol:"🟢"},{num:3,symbol:"🔵"},{num:4,symbol:"🟡"},{num:5,symbol:"🟣"},{num:6,symbol:"🟠"},{num:7,symbol:"⚫"}],numbers:[2,7,4,6,1,6,3]},
+    {id:13,key:[{num:1,symbol:"↑"},{num:2,symbol:"↓"},{num:3,symbol:"←"},{num:4,symbol:"→"},{num:5,symbol:"↔"},{num:6,symbol:"↕"},{num:7,symbol:"⇄"}],numbers:[4,1,7,3,6,2,6]},
+    {id:14,key:[{num:1,symbol:"⊣"},{num:2,symbol:"⊤"},{num:3,symbol:"⊥"},{num:4,symbol:"⊢"},{num:5,symbol:"⊨"},{num:6,symbol:"⊩"},{num:7,symbol:"⊪"}],numbers:[5,2,6,1,4,4,7]},
+    {id:15,key:[{num:1,symbol:"◆"},{num:2,symbol:"◇"},{num:3,symbol:"○"},{num:4,symbol:"●"},{num:5,symbol:"◎"},{num:6,symbol:"★"},{num:7,symbol:"☆"}],numbers:[6,3,7,1,5,6,2]},
     {id:16,key:[{num:1,symbol:"🟥"},{num:2,symbol:"🟦"},{num:3,symbol:"🟩"},{num:4,symbol:"🟨"},{num:5,symbol:"🟧"},{num:6,symbol:"🟪"},{num:7,symbol:"⬛"},{num:8,symbol:"⬜"},{num:9,symbol:"🟫"}],numbers:[5,9,2,7,3,8,1,6,4,5]},
     {id:17,key:[{num:1,symbol:"⭐"},{num:2,symbol:"🌙"},{num:3,symbol:"☀️"},{num:4,symbol:"⚡"},{num:5,symbol:"🔥"},{num:6,symbol:"❄️"},{num:7,symbol:"🌈"},{num:8,symbol:"☂️"},{num:9,symbol:"🌟"}],numbers:[8,3,6,1,9,4,2,7,5,8]},
     {id:18,key:[{num:1,symbol:"🍎"},{num:2,symbol:"🍋"},{num:3,symbol:"🍇"},{num:4,symbol:"🍓"},{num:5,symbol:"🍊"},{num:6,symbol:"🍉"},{num:7,symbol:"🥝"},{num:8,symbol:"🍍"},{num:9,symbol:"🥥"}],numbers:[4,9,1,6,2,8,3,7,5,4]},
     {id:19,key:[{num:1,symbol:"☁️"},{num:2,symbol:"🌧️"},{num:3,symbol:"⛄"},{num:4,symbol:"🌩️"},{num:5,symbol:"🌤️"},{num:6,symbol:"🌪️"},{num:7,symbol:"🌫️"},{num:8,symbol:"🌦️"},{num:9,symbol:"🌞"}],numbers:[7,2,5,9,1,4,8,3,6,7]},
-    {id:20,key:[{num:1,symbol:"□"},{num:2,symbol:"■"},{num:3,symbol:"▢"},{num:4,symbol:"▣"},{num:5,symbol:"◻"},{num:6,symbol:"◼"},{num:7,symbol:"⬜"},{num:8,symbol:"⬛"},{num:9,symbol:"▤"}],numbers:[3,8,1,6,9,4,2,7,5,3]}
+    {id:20,key:[{num:1,symbol:"♪"},{num:2,symbol:"♫"},{num:3,symbol:"♬"},{num:4,symbol:"♭"},{num:5,symbol:"♮"},{num:6,symbol:"♯"},{num:7,symbol:"§"},{num:8,symbol:"¶"},{num:9,symbol:"©"}],numbers:[3,8,1,6,9,4,2,7,5,3]}
   ];
 
+  function getCellsForQuestion(qIdx){ return (qIdx>=10&&qIdx<=14) ? 7 : 10; }
   function initCoding() {
-    const questions = QUIZ_QUESTIONS; const totalQuestions = questions.length; const CELLS_PER_QUESTION = 10; const MAX_WRONG_PER_QUESTION = 1; const TIME_PER_QUESTION = 30;
+    const questions = QUIZ_QUESTIONS; const totalQuestions = questions.length; const MAX_WRONG_PER_QUESTION = 1; const TIME_PER_QUESTION = 30;
     document.getElementById('coding-welcome').classList.add('active');
     document.getElementById('coding-quiz').classList.remove('active');
     let currentIndex = 0; let userAnswers = []; let questionTimerEnd = null; let questionTimerInterval = null;
@@ -483,9 +484,11 @@
       $('coding-current').textContent=currentIndex+1; $('coding-total-num').textContent=totalQuestions;
       $('coding-progressFill').style.width=((currentIndex+1)/totalQuestions*100)+'%';
       renderKeyTable(q.key);
-      currentPerm=shuffle(Array.from({length:CELLS_PER_QUESTION},(_,i)=>i));
+      const cellsCount=getCellsForQuestion(currentIndex);
+      currentPerm=shuffle(Array.from({length:cellsCount},(_,i)=>i));
       const grid=$('coding-cellsGrid'); grid.innerHTML='';
-      for(let c=0;c<CELLS_PER_QUESTION;c++){
+      const instEl=document.getElementById('coding-instruction'); if(instEl) instEl.textContent='請根據上表，為下列 '+cellsCount+' 個數字選出對應的符號：';
+      for(let c=0;c<cellsCount;c++){
         const dataIndex=currentPerm[c];
         const cellDiv=document.createElement('div'); cellDiv.className='cell-wrap';
         const num=q.numbers[dataIndex]; const chosen=userAnswers[currentIndex][dataIndex];
@@ -505,10 +508,10 @@
       startTimer();
     }
     function submitQuiz(){ stopTimer(); const score=computeCodingScore(); examResults.coding=score; showSection('exam-symbol'); initSymbol(); }
-    function computeCodingScore(){ let s=0; questions.forEach((q,qIdx)=>{ let w=0; for(let c=0;c<CELLS_PER_QUESTION;c++){ if(userAnswers[qIdx][c]!==getCorrectIndex(q,c)) w++; } if(w<=MAX_WRONG_PER_QUESTION) s++; }); return s; }
+    function computeCodingScore(){ let s=0; questions.forEach((q,qIdx)=>{ const n=getCellsForQuestion(qIdx); let w=0; for(let c=0;c<n;c++){ if(userAnswers[qIdx][c]!==getCorrectIndex(q,c)) w++; } if(w<=MAX_WRONG_PER_QUESTION) s++; }); return s; }
 
     $('coding-total').textContent=totalQuestions;
-    $('coding-startBtn').onclick=function(){ userAnswers=questions.map(()=>new Array(CELLS_PER_QUESTION).fill(-1)); currentIndex=0; renderQuestion(); showScreen('coding-quiz'); };
+    $('coding-startBtn').onclick=function(){ userAnswers=questions.map((q,i)=>new Array(getCellsForQuestion(i)).fill(-1)); currentIndex=0; renderQuestion(); showScreen('coding-quiz'); };
     $('coding-nextBtn').onclick=function(){ if(currentIndex<totalQuestions-1){ stopTimer(); currentIndex++; renderQuestion(); } };
     $('coding-submitBtn').onclick=function(){ if(!confirm('確定要直接交卷嗎？未作答的題目將不計分。')) return; submitQuiz(); };
   }
@@ -518,19 +521,17 @@
   const RANDOM_SYMBOLS = ['◇','○','△','◆','●','★','▲','▼','■','♦','◎','□'];
   const GROUP_CONFIG = [{type:'中文',target:'木'},{type:'英文',target:'K'},{type:'希臘文',target:'α'},{type:'隨機',target:RANDOM_SYMBOLS[0]},{type:'隨機',target:RANDOM_SYMBOLS[1]},{type:'隨機',target:RANDOM_SYMBOLS[2]},{type:'隨機',target:RANDOM_SYMBOLS[3]},{type:'隨機',target:RANDOM_SYMBOLS[4]},{type:'隨機',target:RANDOM_SYMBOLS[5]},{type:'隨機',target:RANDOM_SYMBOLS[6]}];
 
-  function makeGrid100(seed,target,insertTarget){
-    // 為了避免「應該沒有相同圖形」的題目中，背景干擾符號剛好長得跟目標一樣，
-    // 如果 insertTarget 為 false，就從 NEUTRAL 中先排除與 target 相同的符號。
-    const basePool = insertTarget
-      ? NEUTRAL
-      : NEUTRAL.filter(ch => !symbolsMatch(ch, target));
-    const targetPos = insertTarget ? seed % 100 : -1;
+  const SYMBOL_GRID_SIZE = 30;
+  function makeGrid30(seed,target,insertTarget){
+    const basePool = insertTarget ? NEUTRAL : NEUTRAL.filter(ch => !symbolsMatch(ch, target));
+    const targetPos = insertTarget ? seed % SYMBOL_GRID_SIZE : -1;
+    const COLS = 6, ROWS = 5;
     const rows = [];
-    for (let r = 0; r < 10; r++) {
+    for (let r = 0; r < ROWS; r++) {
       const arr = [];
-      for (let c = 0; c < 10; c++) {
-        const pos = r * 10 + c;
-        const idx = (seed + r * 10 + c) % basePool.length;
+      for (let c = 0; c < COLS; c++) {
+        const pos = r * COLS + c;
+        const idx = (seed + pos) % basePool.length;
         const sym = insertTarget && pos === targetPos ? target : basePool[idx];
         arr.push(sym);
       }
@@ -539,7 +540,7 @@
     return rows;
   }
   function symbolsMatch(a,b){ if(!a||!b) return false; if(/^[a-zA-Z]$/.test(a)&&/^[a-zA-Z]$/.test(b)) return a.toLowerCase()===b.toLowerCase(); return a===b; }
-  function buildSymbolQuestions(){ const qs=[]; let id=1; const hasMatch=[1,4]; for(let g=0;g<10;g++){ const cfg=GROUP_CONFIG[g]; const target=cfg.target; for(let i=0;i<6;i++){ const answer=hasMatch.includes(i); qs.push({id:100+id,group:g+1,groupType:cfg.type,targets:[target],grid:makeGrid100(g*17+i*23,target,answer),answer}); id++; } } return qs; }
+  function buildSymbolQuestions(){ const qs=[]; let id=1; const hasMatch=[1,4]; for(let g=0;g<10;g++){ const cfg=GROUP_CONFIG[g]; const target=cfg.target; for(let i=0;i<6;i++){ const answer=hasMatch.includes(i); qs.push({id:100+id,group:g+1,groupType:cfg.type,targets:[target],grid:makeGrid30(g*17+i*23,target,answer),answer}); id++; } } return qs; }
   const symbolQuestions = buildSymbolQuestions();
 
   function initSymbol() {
@@ -568,7 +569,7 @@
     }
     function goNext(){ if(answered){ currentIndex++; loadQuestion(); } else { answered=true; clearInterval(timerInterval); timerInterval=null; if(userAnswers[currentIndex]===null) userAnswers[currentIndex]={type:'timeout',symbol:null}; document.getElementById('symbol-btnNo').disabled=true; document.getElementById('symbol-symbolsArea').querySelectorAll('.symbol-cell').forEach(c=>c.classList.add('disabled')); applyChosenHighlight(); setTimeout(()=>{ currentIndex++; loadQuestion(); },500); } }
     function doSymbolSubmit(){ for(let i=currentIndex;i<userAnswers.length;i++){ if(userAnswers[i]===null) userAnswers[i]={type:'timeout',symbol:null}; } const groupCorrect=calcGroupCorrect(); let totalScore=0; for(let g=0;g<10;g++){ if(groupCorrect[g]===6) totalScore++; } examResults.symbol=totalScore; showSection('exam-canceling'); initCanceling(); }
-    document.getElementById('symbol-btnNo').onclick=function(){ if(answered) return; const q=symbolQuestions[currentIndex]; userAnswers[currentIndex]={type:!q.answer?'no':'wrong',symbol:null}; applyChosenHighlight(); };
+    document.getElementById('symbol-btnNo').onclick=function(){ if(answered) return; const q=symbolQuestions[currentIndex]; userAnswers[currentIndex]={type:!q.answer?'no':'wrong',symbol:null}; answered=true; clearInterval(timerInterval); timerInterval=null; document.getElementById('symbol-btnNo').disabled=true; document.getElementById('symbol-symbolsArea').querySelectorAll('.symbol-cell').forEach(c=>c.classList.add('disabled')); applyChosenHighlight(); setTimeout(()=>{ currentIndex++; loadQuestion(); },400); };
     document.getElementById('symbol-nextBtn').onclick=goNext;
     document.getElementById('symbol-submitBtn').onclick=function(){ if(!confirm('確定要直接交卷嗎？未作答的題目將不計分。')) return; doSymbolSubmit(); };
     document.getElementById('symbol-startBtn').onclick=startQuiz;
