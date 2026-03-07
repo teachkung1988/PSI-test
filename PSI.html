@@ -201,9 +201,27 @@
     #exam-symbol .back-btn { margin-top: 1rem; background: #475569; color: #fff; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; }
     #exam-symbol .instruction { color: #555; }
     #exam-symbol .target-box .label { color: #555; }
+
+    /* 自訂確認視窗（不暫停計時） */
+    #submit-confirm-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; }
+    #submit-confirm-overlay.show { display:flex; }
+    #submit-confirm-box { background:#fff; padding:1.5rem 2rem; border-radius:12px; max-width:360px; text-align:center; box-shadow:0 4px 24px rgba(0,0,0,0.2); }
+    #submit-confirm-msg { margin-bottom:1.25rem; color:#333; font-size:1rem; }
+    #submit-confirm-btns { display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; }
+    #submit-confirm-ok { padding:0.6rem 1.5rem; background:#dc2626; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:1rem; }
+    #submit-confirm-cancel { padding:0.6rem 1.5rem; background:#64748b; color:#fff; border:none; border-radius:8px; cursor:pointer; font-size:1rem; }
   </style>
 </head>
 <body>
+  <div id="submit-confirm-overlay">
+    <div id="submit-confirm-box">
+      <p id="submit-confirm-msg">確定要直接交卷嗎？未作答的題目將不計分。</p>
+      <div id="submit-confirm-btns">
+        <button id="submit-confirm-ok">確定</button>
+        <button id="submit-confirm-cancel">取消</button>
+      </div>
+    </div>
+  </div>
   <!-- 主畫面：單一姓名欄 -->
   <div id="main-menu" class="exam-section active">
     <h1>新東資優班電腦測驗系統<br><span style="font-size:0.9em;font-weight:500;opacity:0.9;">PSI 處理速度測驗</span></h1>
@@ -367,8 +385,7 @@
         <div id="coding-keyTableWrap" class="key-table-wrap"><div class="key-table-label">對照表</div><div id="coding-keyTable" class="key-table"></div></div>
         <div class="question-card"><p class="instruction" id="coding-instruction">請根據上表，為下列 10 個數字選出對應的符號：</p><div id="coding-cellsGrid" class="cells-grid"></div>
         <div class="nav-buttons">
-          <button id="coding-nextBtn" class="btn btn-primary">下一題</button>
-          <button id="coding-submitBtn" class="btn btn-accent" style="display:none;">直接交卷</button>
+          <button id="coding-submitBtn" class="btn btn-accent">直接交卷</button>
         </div></div>
       </section>
       <section id="coding-result" class="screen" style="display:none;"></section>
@@ -415,8 +432,7 @@
         <div class="symbols-area" id="symbol-symbolsArea"></div>
         <div class="symbol-nav">
           <button class="answer-btn no" id="symbol-btnNo">沒有</button>
-          <button class="symbol-next-btn" id="symbol-nextBtn">下一題</button>
-          <!-- 直接交卷功能已移除，避免中途結束作答 -->
+          <button class="symbol-submit-btn" id="symbol-submitBtn">直接交卷</button>
         </div>
       </div>
       <div id="symbol-resultScreen" class="result-screen" style="display:none;"></div>
@@ -426,6 +442,18 @@
   <script>
   // ========== 全域成績儲存 ==========
   const examResults = { coding: 0, symbol: 0, canceling: 0 };
+
+  // 自訂確認視窗（不暫停計時，不 blocking JS）
+  function showSubmitConfirm(onConfirm){
+    const overlay=document.getElementById('submit-confirm-overlay');
+    const okBtn=document.getElementById('submit-confirm-ok');
+    const cancelBtn=document.getElementById('submit-confirm-cancel');
+    if(!overlay||!okBtn||!cancelBtn) return;
+    function close(){ overlay.classList.remove('show'); }
+    okBtn.onclick=function(){ close(); if(typeof onConfirm==='function') onConfirm(); };
+    cancelBtn.onclick=close;
+    overlay.classList.add('show');
+  }
 
   // ========== 主流程：順序測驗 ==========
   document.getElementById('startExamBtn').addEventListener('click', () => {
@@ -543,7 +571,9 @@
       renderQuestions(); updateProgress();
     };
     const submitBtn=document.getElementById('canceling-submitBtn');
-    if(submitBtn) submitBtn.onclick=function(){ finishTest(); };
+    if(submitBtn) submitBtn.onclick=function(){
+      showSubmitConfirm(finishTest);
+    };
   }
 
   // ========== 練習題輔助函式 ==========
@@ -681,13 +711,6 @@
         });
         cellDiv.appendChild(opts); grid.appendChild(cellDiv);
       }
-      const nextBtn = $('coding-nextBtn');
-      const submitBtn = $('coding-submitBtn');
-      if(nextBtn && submitBtn){
-        const isLast = currentIndex===totalQuestions-1;
-        nextBtn.style.display = isLast ? 'none' : 'inline-block';
-        submitBtn.style.display = isLast ? 'inline-block' : 'none';
-      }
       startTimer();
     }
     function submitQuiz(){ const score=computeCodingScore(); examResults.coding=score; showSection('exam-symbol'); initSymbol(); }
@@ -695,22 +718,13 @@
 
     $('coding-total').textContent=totalQuestions;
     $('coding-startBtn').onclick=function(){ userAnswers=questions.map((q,i)=>new Array(getCellsForQuestion(i)).fill(-1)); currentIndex=0; renderQuestion(); showScreen('coding-quiz'); };
-    const nextBtn = $('coding-nextBtn');
-    if(nextBtn){
-      nextBtn.onclick=function(){
-        if(currentIndex<totalQuestions-1){
-          stopTimer();
-          currentIndex++;
-          renderQuestion();
-        }
-      };
-    }
     const submitBtnEl = $('coding-submitBtn');
     if(submitBtnEl){
-      // 最後一題的「直接交卷」，不再跳出確認視窗
       submitBtnEl.onclick=function(){
-        stopTimer();
-        submitQuiz();
+        showSubmitConfirm(function(){
+          stopTimer();
+          submitQuiz();
+        });
       };
     }
   }
@@ -786,8 +800,9 @@
       applyChosenHighlight(); 
       setTimeout(()=>{ currentIndex++; loadQuestion(); },300); 
     };
-    document.getElementById('symbol-nextBtn').onclick=goNext;
-    // 直接交卷按鈕已移除，僅保留時間到或作答後自動前進
+    document.getElementById('symbol-submitBtn').onclick=function(){
+      showSubmitConfirm(doSymbolSubmit);
+    };
     document.getElementById('symbol-startBtn').onclick=startQuiz;
   }
   </script>
