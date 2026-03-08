@@ -201,6 +201,10 @@
     #exam-symbol .back-btn { margin-top: 1rem; background: #475569; color: #fff; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; }
     #exam-symbol .instruction { color: #555; }
     #exam-symbol .target-box .label { color: #555; }
+    #exam-symbol .group-intro-screen { text-align: center; padding: 2rem 1.5rem; }
+    #exam-symbol .group-intro-box { background: var(--surface); border: 1px solid #d1d5db; border-radius: 16px; padding: 2rem; max-width: 420px; margin: 0 auto; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    #exam-symbol .group-intro-box h3 { color: var(--accent); margin-bottom: 1rem; }
+    #exam-symbol .group-intro-note { color: #dc2626; font-weight: 600; margin: 1rem 0 1.5rem; font-size: 0.95rem; }
 
     /* 自訂確認視窗（不暫停計時） */
     #submit-confirm-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center; }
@@ -425,14 +429,25 @@
         <button class="start-btn" id="symbol-startBtn">開始測驗</button>
       </div>
       <div id="symbol-quizScreen" class="quiz-screen">
-        <div class="progress-bar"><div class="progress-fill" id="symbol-progressFill"></div></div>
-        <div class="question-header"><span id="symbol-questionNum">題目 101</span><span id="symbol-timer" class="timer">5</span></div>
-        <div class="target-box" id="symbol-targetBox"></div>
-        <p class="instruction">至少選出一個相同圖形；如果沒有相同圖形就「沒有」</p>
-        <div class="symbols-area" id="symbol-symbolsArea"></div>
-        <div class="symbol-nav">
-          <button class="answer-btn no" id="symbol-btnNo">沒有</button>
-          <button class="symbol-submit-btn" id="symbol-submitBtn">直接交卷</button>
+        <div id="symbol-groupIntroScreen" class="group-intro-screen" style="display:none;">
+          <div class="group-intro-box">
+            <h3>第 <span id="symbol-groupIntroNum">1</span> 組</h3>
+            <p>本題組共 6 小題，目標符號為：</p>
+            <div class="target-box" style="margin:1rem auto;"><div class="symbols" id="symbol-groupIntroTarget" style="font-size:2rem;">—</div></div>
+            <p class="group-intro-note">旋轉後仍視為不同圖形，不能視為相同。</p>
+            <button class="start-btn" id="symbol-groupIntroStartBtn">開始本組題目</button>
+          </div>
+        </div>
+        <div id="symbol-quizContent" style="display:none;">
+          <div class="progress-bar"><div class="progress-fill" id="symbol-progressFill"></div></div>
+          <div class="question-header"><span id="symbol-questionNum">題目 101</span><span id="symbol-timer" class="timer">5</span></div>
+          <div class="target-box" id="symbol-targetBox"></div>
+          <p class="instruction">至少選出一個相同圖形；如果沒有相同圖形就「沒有」</p>
+          <div class="symbols-area" id="symbol-symbolsArea"></div>
+          <div class="symbol-nav">
+            <button class="answer-btn no" id="symbol-btnNo">沒有</button>
+            <button class="symbol-submit-btn" id="symbol-submitBtn">直接交卷</button>
+          </div>
         </div>
       </div>
       <div id="symbol-resultScreen" class="result-screen" style="display:none;"></div>
@@ -766,8 +781,7 @@
     function onTimeout(){ if(answered) return; answered=true; clearInterval(timerInterval); timerInterval=null; if(userAnswers[currentIndex]===null) userAnswers[currentIndex]={type:'timeout',symbol:null}; document.getElementById('symbol-btnNo').disabled=true; document.getElementById('symbol-symbolsArea').querySelectorAll('.symbol-cell').forEach(c=>c.classList.add('disabled')); applyChosenHighlight(); setTimeout(()=>{ currentIndex++; loadQuestion(); },400); }
     function startTimer(){ clearInterval(timerInterval); timeLeft=5; document.getElementById('symbol-timer').textContent=timeLeft; document.getElementById('symbol-timer').className='timer normal'; timerInterval=setInterval(()=>{ timeLeft--; document.getElementById('symbol-timer').textContent=timeLeft; if(timeLeft<=2) document.getElementById('symbol-timer').className='timer urgent'; else if(timeLeft<=3) document.getElementById('symbol-timer').className='timer warning'; if(timeLeft<=0){ clearInterval(timerInterval); onTimeout(); } },1000); }
     function applyChosenHighlight(){ const btnNo=document.getElementById('symbol-btnNo'); const area=document.getElementById('symbol-symbolsArea'); btnNo.classList.remove('selected'); area.querySelectorAll('.symbol-cell').forEach(c=>c.classList.remove('selected')); const ua=userAnswers[currentIndex]; if(ua&&typeof ua==='object'&&ua.type!=='timeout'){ if(ua.type==='no'){ btnNo.classList.add('selected'); } else if(ua.cellId!==undefined){ const cells=area.querySelectorAll('.symbol-cell'); if(cells[ua.cellId]) cells[ua.cellId].classList.add('selected'); } } }
-    function loadQuestion(){
-      if(currentIndex>=symbolQuestions.length){ const groupCorrect=calcGroupCorrect(); let totalScore=0; for(let g=0;g<10;g++){ if(groupCorrect[g]===6) totalScore++; } examResults.symbol=totalScore; showSection('exam-canceling'); initCanceling(); return; }
+    function renderQuestionContent(){
       const q=symbolQuestions[currentIndex]; const ua=userAnswers[currentIndex]; answered=!!(ua&&ua.type==='timeout');
       document.getElementById('symbol-btnNo').disabled=answered;
       const qLabel = '第 '+q.group+' 組 題目 '+q.id;
@@ -783,6 +797,32 @@
       cells.forEach((cell,cellIndex)=>{ cell.addEventListener('click',function(){ if(answered) return; const clickedSymbol=cell.getAttribute('data-symbol'); const isMatch=validTargets.some(t=>symbolsMatch(t,clickedSymbol)); userAnswers[currentIndex]={type:isMatch?'match':'wrong',symbol:clickedSymbol,cellId:cellIndex}; answered=true; clearInterval(timerInterval); timerInterval=null; document.getElementById('symbol-btnNo').disabled=true; document.getElementById('symbol-symbolsArea').querySelectorAll('.symbol-cell').forEach(c=>c.classList.add('disabled')); applyChosenHighlight(); setTimeout(()=>{ currentIndex++; loadQuestion(); },300); }); });
       if(answered) document.getElementById('symbol-symbolsArea').querySelectorAll('.symbol-cell').forEach(c=>c.classList.add('disabled')); else applyChosenHighlight();
       document.getElementById('symbol-progressFill').style.width=((currentIndex+1)/symbolQuestions.length*100)+'%';
+    }
+    function loadQuestion(){
+      if(currentIndex>=symbolQuestions.length){ const groupCorrect=calcGroupCorrect(); let totalScore=0; for(let g=0;g<10;g++){ if(groupCorrect[g]===6) totalScore++; } examResults.symbol=totalScore; showSection('exam-canceling'); initCanceling(); return; }
+      const q=symbolQuestions[currentIndex];
+      const isFirstInGroup = currentIndex===0 || symbolQuestions[currentIndex-1].group!==q.group;
+      const groupIntroEl=document.getElementById('symbol-groupIntroScreen');
+      const quizContentEl=document.getElementById('symbol-quizContent');
+      if(isFirstInGroup && groupIntroEl && quizContentEl){
+        document.getElementById('symbol-groupIntroNum').textContent=q.group;
+        const targetDisplay=q.targets&&q.targets[0]?q.targets[0]:q.groupType;
+        document.getElementById('symbol-groupIntroTarget').textContent=targetDisplay;
+        groupIntroEl.style.display='block';
+        quizContentEl.style.display='none';
+        const startBtn=document.getElementById('symbol-groupIntroStartBtn');
+        if(startBtn){
+          startBtn.onclick=function(){
+            groupIntroEl.style.display='none';
+            quizContentEl.style.display='block';
+            renderQuestionContent();
+          };
+        }
+        return;
+      }
+      if(groupIntroEl) groupIntroEl.style.display='none';
+      if(quizContentEl) quizContentEl.style.display='block';
+      renderQuestionContent();
     }
     function goNext(){ if(answered){ currentIndex++; loadQuestion(); } else { answered=true; clearInterval(timerInterval); timerInterval=null; if(userAnswers[currentIndex]===null) userAnswers[currentIndex]={type:'timeout',symbol:null}; document.getElementById('symbol-btnNo').disabled=true; document.getElementById('symbol-symbolsArea').querySelectorAll('.symbol-cell').forEach(c=>c.classList.add('disabled')); applyChosenHighlight(); setTimeout(()=>{ currentIndex++; loadQuestion(); },500); } }
     function doSymbolSubmit(){ for(let i=currentIndex;i<userAnswers.length;i++){ if(userAnswers[i]===null) userAnswers[i]={type:'timeout',symbol:null}; } const groupCorrect=calcGroupCorrect(); let totalScore=0; for(let g=0;g<10;g++){ if(groupCorrect[g]===6) totalScore++; } examResults.symbol=totalScore; showSection('exam-canceling'); initCanceling(); }
