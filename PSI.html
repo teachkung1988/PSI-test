@@ -314,6 +314,7 @@
     <div class="report-actions">
       <button class="back-btn" id="final-backBtn">返回主畫面</button>
       <button class="save-pdf-btn" id="final-savePdfBtn">儲存結果報告 (PDF)</button>
+      <button type="button" onclick="savePsiToIntegrated()" style="padding:0.8rem 2rem;background:#16a34a;color:#fff;border:none;border-radius:8px;cursor:pointer;">📥 儲存至整合系統（供 Report 載入）</button>
     </div>
   </div>
 
@@ -566,12 +567,36 @@
       document.getElementById('canceling-testArea').style.display='none';
       const score=computeScore();
       examResults.canceling=score;
-      document.getElementById('final-studentName').textContent='學生：'+(document.getElementById('studentName').value.trim()||'（未填寫）');
+      const psiStudentName = document.getElementById('studentName').value.trim();
+      document.getElementById('final-studentName').textContent='學生：'+(psiStudentName||'（未填寫）');
       document.getElementById('final-coding-score').textContent=examResults.coding+' / 20';
       document.getElementById('final-symbol-score').textContent=examResults.symbol+' / 10';
       document.getElementById('final-canceling-score').textContent=examResults.canceling+' / 20';
       document.getElementById('final-total-score').textContent=(examResults.coding+examResults.symbol+examResults.canceling)+' / 50';
+      // 整合：儲存 PSI 總分至 localStorage，供 Report 載入
+      if (psiStudentName) {
+        const psiTotal = examResults.coding + examResults.symbol + examResults.canceling;
+        const data = JSON.parse(localStorage.getItem('gias_integrated_scores') || '{}');
+        if (!data[psiStudentName]) data[psiStudentName] = {};
+        data[psiStudentName].psi = psiTotal;
+        localStorage.setItem('gias_integrated_scores', JSON.stringify(data));
+      }
       showSection('final-report');
+    }
+
+    function savePsiToIntegrated() {
+      const nameEl = document.getElementById('final-studentName');
+      const nameRaw = (nameEl && nameEl.textContent) || '';
+      const name = nameRaw.replace(/^學生[：:]\s*/, '').trim() || document.getElementById('studentName').value.trim();
+      const totalEl = document.getElementById('final-total-score');
+      const totalText = (totalEl && totalEl.textContent) || '0 / 50';
+      const psiScore = parseInt(totalText.split('/')[0], 10) || 0;
+      if (!name) { alert('無法取得學生姓名'); return; }
+      const data = JSON.parse(localStorage.getItem('gias_integrated_scores') || '{}');
+      if (!data[name]) data[name] = {};
+      data[name].psi = psiScore;
+      localStorage.setItem('gias_integrated_scores', JSON.stringify(data));
+      alert('✅ PSI 得分已儲存至整合系統');
     }
 
     document.getElementById('canceling-startBtn').onclick=function(){
